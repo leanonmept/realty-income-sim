@@ -268,8 +268,8 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
         <div class="card-title"><h2>내 보유 현황</h2><span class="hint">선택 입력</span></div>
         <div class="rows">
           <div class="row">
-            <div class="row-lab">보유 수량<small>갖고 있는 O 주식 수</small></div>
-            <div class="row-in"><input type="number" id="shares0" data-key="shares0" min="0" step="1" inputmode="decimal" value="0"><span class="unit">주</span></div>
+            <div class="row-lab">보유 수량<small>갖고 있는 리얼티 인컴 주식 수</small></div>
+            <div class="row-in"><input type="text" inputmode="decimal" autocomplete="off" id="shares0" data-key="shares0" data-fmt="int" value="0"><span class="unit">주</span></div>
           </div>
           <div class="row">
             <div class="row-lab">평균 매수가<small>1주당 달러</small></div>
@@ -277,7 +277,7 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
           </div>
           <div class="row">
             <div class="row-lab">평균 매입 환율<small>달러 살 때 적용된 원/달러</small></div>
-            <div class="row-in"><input type="number" id="avgFx" data-key="avgFx" min="0" step="0.1" inputmode="decimal" value="1322"><span class="unit">원</span></div>
+            <div class="row-in"><input type="text" inputmode="decimal" autocomplete="off" id="avgFx" data-key="avgFx" data-fmt="int" value="1,322"><span class="unit">원</span></div>
           </div>
         </div>
         <div class="row-note" id="holdNote">—</div>
@@ -317,7 +317,7 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
           <div class="row">
             <div class="row-lab">현재 환율<small>원/달러</small></div>
             <div class="row-in" style="min-width:0">
-              <input type="number" data-key="fx" min="500" max="2000" step="0.1" inputmode="decimal" value="1322" style="width:62px">
+              <input type="text" inputmode="decimal" autocomplete="off" data-key="fx" data-fmt="int" value="1,322" style="width:66px">
               <span class="unit">원</span>
               <button class="load-btn" id="fxLoad">불러오기</button>
             </div>
@@ -394,15 +394,15 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
         <div class="sc-rates">
           <div class="sc-rate-field">
             <label>원화 강세</label>
-            <div class="sc-rate-in"><input type="number" id="scStrong" value="1200" step="10" inputmode="decimal"><span class="unit">원</span></div>
+            <div class="sc-rate-in"><input type="text" inputmode="decimal" autocomplete="off" id="scStrong" value="1,200"><span class="unit">원</span></div>
           </div>
           <div class="sc-rate-field">
             <label>현재</label>
-            <div class="sc-rate-in"><input type="number" id="scBase" value="1322" step="10" inputmode="decimal"><span class="unit">원</span></div>
+            <div class="sc-rate-in"><input type="text" inputmode="decimal" autocomplete="off" id="scBase" value="1,322"><span class="unit">원</span></div>
           </div>
           <div class="sc-rate-field">
             <label>원화 약세</label>
-            <div class="sc-rate-in"><input type="number" id="scWeak" value="1450" step="10" inputmode="decimal"><span class="unit">원</span></div>
+            <div class="sc-rate-in"><input type="text" inputmode="decimal" autocomplete="off" id="scWeak" value="1,450"><span class="unit">원</span></div>
           </div>
         </div>
         <div id="scCards"></div>
@@ -552,6 +552,8 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
   var nf0 = new Intl.NumberFormat('ko-KR', {maximumFractionDigits:0});
   var nf1 = new Intl.NumberFormat('ko-KR', {minimumFractionDigits:1, maximumFractionDigits:1});
   var nf2 = new Intl.NumberFormat('ko-KR', {minimumFractionDigits:2, maximumFractionDigits:2});
+  var nfRate = new Intl.NumberFormat('ko-KR', {maximumFractionDigits:1});
+  var nfSh = new Intl.NumberFormat('ko-KR', {maximumFractionDigits:4});
   function num(n,d){ if(!isFinite(n)) n=0; return d===2?nf2.format(n) : d===1?nf1.format(n) : nf0.format(Math.round(n)); }
   function won(n){ if(!isFinite(n)) n=0; return num(n,0)+'원'; }
   function wonShort(n){
@@ -919,9 +921,14 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
     }else{
       txt += '원화 월 배당은 <b>' + won(Math.abs(dWon)) + '</b> ' + (dWon>=0?'더 많습니다':'더 적습니다') + '. ';
     }
-    txt += '대신 원화 평가금은 <b>' + won(Math.abs(dVal)) + '</b> ' + (dVal>=0?'더 큽니다':'더 작습니다') + '. '
-      + '즉 환율이 낮을 때 넣는 돈은 <b>주식 수를 늘려 달러 배당을 키우고</b>, 환율이 다시 오르면 그만큼 원화 평가금이 회복됩니다. '
-      + '원화 배당이 급하지 않다면 계속 넣는 쪽이 유리한 이유입니다.';
+    var baseVal = Math.abs(base.valueWon) || 1;
+    if(Math.abs(dVal) < baseVal*0.01){
+      txt += '원화 평가금도 <b>거의 같습니다(' + won(Math.abs(dVal)) + ' 차이)</b>. 환율은 살 때와 평가할 때 똑같이 적용돼 서로 상쇄되기 때문입니다. ';
+    }else{
+      txt += '대신 원화 평가금은 <b>' + won(Math.abs(dVal)) + '</b> ' + (dVal>=0?'더 큽니다':'더 작습니다') + '. ';
+    }
+    txt += '결국 남는 차이는 <b>모아 둔 달러 자산의 크기</b>입니다. 환율이 낮을 때 넣은 돈은 주식을 더 많이 사 두는 셈이라, '
+      + '나중에 환율이 다시 오르면 그대로 원화 평가금이 됩니다. 기존 보유분은 매입 환율 대비 지금 환율이 손익을 정합니다.';
     $('insightText').innerHTML = txt;
 
     $('sensWrap').innerHTML = sensSVG();
@@ -971,7 +978,7 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
     document.querySelectorAll('[data-key="'+key+'"]').forEach(function(el){
       if(el === except) return;
       if(el.type === 'checkbox') el.checked = !!S[key];
-      else el.value = S[key];
+      else el.value = dispVal(key, S[key]);
     });
   }
   function bindNumberInputs(){
@@ -981,7 +988,7 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
       el.addEventListener(ev, function(){
         if(el.type === 'checkbox'){ S[key] = el.checked; }
         else{
-          var v = parseFloat(el.value);
+          var v = parseNum(el.value);
           if(!isFinite(v)){ return; }
           S[key] = v;
         }
@@ -991,11 +998,13 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
       });
       el.addEventListener('blur', function(){
         if(el.type !== 'checkbox'){
-          var v = parseFloat(el.value);
-          if(!isFinite(v)){ el.value = S[key]; return; }
+          var v = parseNum(el.value);
+          if(!isFinite(v)){ el.value = dispVal(key, S[key]); return; }
           if(key === 'price' && v < 1){ S[key] = 1; el.value = 1; }
           if(key === 'price' || key === 'avgPrice') el.value = (Math.round(S[key]*100)/100).toFixed(2);
           if(key === 'div') el.value = (Math.round(S[key]*10000)/10000).toFixed(4);
+          if(key === 'shares0' && v < 0){ S[key] = 0; }
+          if(key === 'avgFx' && v < 0){ S[key] = 0; }
           if(key === 'avgFx') el.value = Math.round(S[key]*10)/10;
           if(key === 'fx' && (v < 500 || v > 2000)){ S[key] = Math.min(2000, Math.max(500, v)); el.value = S[key]; }
           if(key === 'divGrowth' && (v < 0 || v > 20)){ S[key] = Math.min(20, Math.max(0, v)); el.value = S[key]; }
@@ -1005,9 +1014,18 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
       });
     });
   }
+  function parseNum(x){
+    if(typeof x === 'number') return x;
+    var clean = String(x == null ? '' : x).replace(/[^0-9.\-]/g, '');
+    var v = parseFloat(clean);
+    return isFinite(v) ? v : NaN;
+  }
   function dispVal(key, v){
     if(key === 'price' || key === 'avgPrice') return (Math.round(v*100)/100).toFixed(2);
     if(key === 'div') return (Math.round(v*10000)/10000).toFixed(4);
+    if(key === 'divGrowth' || key === 'priceGrowth') return (Math.round(v*10)/10).toFixed(1);
+    if(key === 'shares0') return nfSh.format(v);
+    if(key === 'avgFx' || key === 'fx') return nfRate.format(v);
     return v;
   }
   function syncAllInputs(){
@@ -1020,9 +1038,9 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
     var moNa = $('monthlyOut');
     if(document.activeElement !== moNa || Math.abs((parseFloat(moNa.value)) - S.monthlyWon/10000) > 1e-6) moNa.value = Math.round(S.monthlyWon/10000*10)/10;
     $('yearsRange').value = S.years;
-    $('scStrong').value = S.scStrong;
-    $('scBase').value = S.scBase;
-    $('scWeak').value = S.scWeak;
+    $('scStrong').value = nf0.format(S.scStrong);
+    $('scBase').value = nf0.format(S.scBase);
+    $('scWeak').value = nf0.format(S.scWeak);
     $('dripSw').checked = !!S.drip;
     $('taxSw').checked = !!S.afterTax;
   }
@@ -1124,15 +1142,15 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
   [['scStrong','scStrong'],['scBase','scBase'],['scWeak','scWeak']].forEach(function(pair){
     var el = $(pair[0]);
     el.addEventListener('input', function(){
-      var v = parseFloat(el.value);
+      var v = parseNum(el.value);
       if(!isFinite(v)) return;
       S[pair[1]] = v; save(); renderScen();
     });
     el.addEventListener('blur', function(){
-      var v = parseFloat(el.value);
-      if(!isFinite(v)){ el.value = S[pair[1]]; return; }
+      var v = parseNum(el.value);
+      if(!isFinite(v)){ el.value = nf0.format(S[pair[1]]); return; }
       var c = Math.min(2000, Math.max(500, v));
-      S[pair[1]] = c; el.value = c; renderScen();
+      S[pair[1]] = c; el.value = nf0.format(c); renderScen();
     });
   });
 
