@@ -1,4 +1,4 @@
-const CACHE = 'realty-income-sim-v3';
+const CACHE = 'realty-income-sim-v4';
 const ASSETS = [
   './',
   './index.html',
