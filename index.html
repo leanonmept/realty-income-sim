@@ -114,8 +114,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .goal-note{font-size:11px;color:var(--sub);margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
 
 /* segmented */
-.seg{display:inline-flex;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:3px}
-.seg button{border:0;background:transparent;font-size:11.5px;font-weight:700;color:var(--sub);padding:6px 11px;border-radius:8px;white-space:nowrap}
+.seg{display:inline-flex;flex:0 0 auto;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:3px;max-width:100%}
+.seg button{border:0;background:transparent;font-size:11.5px;font-weight:700;color:var(--sub);padding:6px 9px;border-radius:8px;white-space:nowrap}
 .seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(16,24,40,.12)}
 
 /* chart */
@@ -417,8 +417,8 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
         <div class="card-title">
           <h2>환율 민감도</h2>
           <div class="seg" id="sensSeg">
-            <button data-m="won" class="on">원화 배당</button>
-            <button data-m="usd">달러 배당</button>
+            <button data-m="won" class="on">원화</button>
+            <button data-m="usd">달러</button>
             <button data-m="value">평가금</button>
           </div>
         </div>
@@ -917,13 +917,13 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
     var txt = '환율이 ' + strongRate + '원이면 ' + weakRate + '원일 때보다 <b>' + shares(Math.abs(dShares)) + '</b>를 더 보유하게 됩니다. '
       + '달러 기준 월 배당은 <b>' + usd2(Math.abs(dUsd)) + '</b> ' + (dUsd>=0?'더 많습니다':'더 적습니다') + '. ';
     if(Math.abs(dWon) < Math.max(1000, Math.abs(strong.monthlyNetWon)*0.02)){
-      txt += '원화로 바꾼 월 배당은 <b>거의 같습니다(' + won(Math.abs(dWon)) + ' 차이)</b>. ';
+      txt += '원화로 바꾼 월 배당은 <b>' + (Math.abs(dWon) < 1 ? '사실상 같습니다' : '거의 같습니다(' + won(Math.abs(dWon)) + ' 차이)') + '</b>. ';
     }else{
       txt += '원화 월 배당은 <b>' + won(Math.abs(dWon)) + '</b> ' + (dWon>=0?'더 많습니다':'더 적습니다') + '. ';
     }
     var baseVal = Math.abs(base.valueWon) || 1;
     if(Math.abs(dVal) < baseVal*0.01){
-      txt += '원화 평가금도 <b>거의 같습니다(' + won(Math.abs(dVal)) + ' 차이)</b>. 환율은 살 때와 평가할 때 똑같이 적용돼 서로 상쇄되기 때문입니다. ';
+      txt += '원화 평가금도 <b>' + (Math.abs(dVal) < 1 ? '사실상 같습니다' : '거의 같습니다(' + won(Math.abs(dVal)) + ' 차이)') + '</b>. 환율은 살 때와 평가할 때 똑같이 적용돼 서로 상쇄되기 때문입니다. ';
     }else{
       txt += '대신 원화 평가금은 <b>' + won(Math.abs(dVal)) + '</b> ' + (dVal>=0?'더 큽니다':'더 작습니다') + '. ';
     }
